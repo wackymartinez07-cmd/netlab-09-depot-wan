@@ -1,0 +1,532 @@
+{
+  "lab": "netlab-09-depot-wan",
+  "packetTracer": "9.0.1.0858",
+  "sha256": {
+    "build/plan.json": "4257b4878ba19dedee68e9eaf0d530cb600083aaafa077b555828597756b5637",
+    "lab.pkt": "912b8ef7ebaa34ab28bb5e96e829065a8557c5a89720076bc4860657922a5fe2",
+    "evidence/topology.png": "ff688a4be22f6563e1e1aa992385f2535824140ac6bf0c17886634dccf505b8a"
+  },
+  "packetBytes": 71518,
+  "devices": 9,
+  "links": 8,
+  "offline": {
+    "negativeTestsPassed": 8,
+    "secondBuildChanged": 0,
+    "validatorErrors": 0,
+    "validatorWarnings": 0
+  },
+  "checks": [
+    {
+      "phase": "baseline",
+      "name": "inventory and health",
+      "source": "PTBuilder",
+      "destination": "logical workspace",
+      "expectation": "exact models, cables and port pairs; no unexpected address drift, duplicate IPs or failed links",
+      "actual": {
+        "devices": 9,
+        "links": 8,
+        "implicitPowerDevices": 1,
+        "matchedPortPairs": 8,
+        "addressDifferences": [],
+        "unnumbered": [],
+        "downLinks": [],
+        "duplicateIPs": {}
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "inbound policy",
+      "source": "R1",
+      "destination": "client ingress",
+      "expectation": "permit only assigned HTTP destination before deny IP; enforce inbound",
+      "actual": {
+        "device": "R1",
+        "acls": [
+          {
+            "id": "102",
+            "type": "extended",
+            "commands": [
+              "permit tcp 10.9.20.0 0.0.0.255 host 10.9.10.10 eq www",
+              "deny ip any any"
+            ]
+          },
+          {
+            "id": "103",
+            "type": "extended",
+            "commands": [
+              "permit tcp 10.9.30.0 0.0.0.255 host 10.9.10.10 eq www",
+              "deny ip any any"
+            ]
+          }
+        ],
+        "bindings": [
+          {
+            "port": "GigabitEthernet0/0",
+            "acl_in": "102",
+            "acl_out": ""
+          },
+          {
+            "port": "GigabitEthernet0/1",
+            "acl_in": "103",
+            "acl_out": ""
+          }
+        ]
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "selected routes",
+      "source": "R1",
+      "destination": "IPv4 RIB",
+      "expectation": [
+        {
+          "prefix": "10.9.20.0/24",
+          "next_hop": "10.9.250.2"
+        },
+        {
+          "prefix": "10.9.30.0/24",
+          "next_hop": "10.9.250.6"
+        }
+      ],
+      "actual": [
+        {
+          "prefix": "10.9.20.0/24",
+          "protocol": "S",
+          "protocol_name": "static",
+          "next_hop": "10.9.250.2",
+          "interface": null,
+          "admin_distance": 1,
+          "metric": 0
+        },
+        {
+          "prefix": "10.9.30.0/24",
+          "protocol": "S",
+          "protocol_name": "static",
+          "next_hop": "10.9.250.6",
+          "interface": null,
+          "admin_distance": 1,
+          "metric": 0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "selected routes",
+      "source": "R2",
+      "destination": "IPv4 RIB",
+      "expectation": [
+        {
+          "prefix": "0.0.0.0/0",
+          "next_hop": "10.9.250.1"
+        }
+      ],
+      "actual": [
+        {
+          "prefix": "0.0.0.0/0",
+          "protocol": "S",
+          "protocol_name": "static",
+          "next_hop": "10.9.250.1",
+          "interface": null,
+          "admin_distance": 1,
+          "metric": 0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "HTTP",
+      "source": "PC1",
+      "destination": "http://10.9.10.10",
+      "expectation": "retrieve netlab-09-SRV1",
+      "actual": {
+        "url": "http://10.9.10.10",
+        "text": "netlab-09-SRV1",
+        "html_bytes": 40
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "ICMP",
+      "source": "R2",
+      "destination": "10.9.20.11",
+      "expectation": "echo replies",
+      "actual": "R2 → 10.9.20.11: CONNECTIVITY OK\nSuccess rate is 100 percent (5/5)",
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "selected routes",
+      "source": "R3",
+      "destination": "IPv4 RIB",
+      "expectation": [
+        {
+          "prefix": "0.0.0.0/0",
+          "next_hop": "10.9.250.5"
+        }
+      ],
+      "actual": [
+        {
+          "prefix": "0.0.0.0/0",
+          "protocol": "S",
+          "protocol_name": "static",
+          "next_hop": "10.9.250.5",
+          "interface": null,
+          "admin_distance": 1,
+          "metric": 0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "HTTP",
+      "source": "PC2",
+      "destination": "http://10.9.10.10",
+      "expectation": "retrieve netlab-09-SRV1",
+      "actual": {
+        "url": "http://10.9.10.10",
+        "text": "netlab-09-SRV1",
+        "html_bytes": 40
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "ICMP",
+      "source": "R3",
+      "destination": "10.9.30.11",
+      "expectation": "echo replies",
+      "actual": "R3 → 10.9.30.11: CONNECTIVITY OK\nSuccess rate is 100 percent (5/5)",
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "ICMP",
+      "source": "PC1",
+      "destination": "10.9.30.11",
+      "expectation": "no echo replies",
+      "actual": "PC1 → 10.9.30.11: NO CONNECTIVITY\nPackets: Sent = 4, Received = 0, Lost = 4 (100% loss),",
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "spoke deny counter",
+      "source": "R1",
+      "destination": "ACL 102",
+      "expectation": "deny IP counter increases during blocked ICMP",
+      "actual": {
+        "before": 0,
+        "after": 4
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "ICMP",
+      "source": "PC2",
+      "destination": "10.9.20.11",
+      "expectation": "no echo replies",
+      "actual": "PC2 → 10.9.20.11: NO CONNECTIVITY\nPackets: Sent = 4, Received = 0, Lost = 4 (100% loss),",
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "spoke deny counter",
+      "source": "R1",
+      "destination": "ACL 103",
+      "expectation": "deny IP counter increases during blocked ICMP",
+      "actual": {
+        "before": 0,
+        "after": 4
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "startup configuration",
+      "source": "IOS",
+      "destination": "NVRAM",
+      "expectation": "all routers and switches confirm write memory",
+      "actual": [
+        [
+          "R1",
+          [
+            "Building configuration...",
+            "[OK]"
+          ]
+        ],
+        [
+          "R2",
+          [
+            "Building configuration...",
+            "[OK]"
+          ]
+        ],
+        [
+          "R3",
+          [
+            "Building configuration...",
+            "[OK]"
+          ]
+        ],
+        [
+          "SW1",
+          [
+            "Building configuration...",
+            "[OK]"
+          ]
+        ],
+        [
+          "SW2",
+          [
+            "Building configuration...",
+            "[OK]"
+          ]
+        ],
+        [
+          "SW3",
+          [
+            "Building configuration...",
+            "[OK]"
+          ]
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "inventory and health",
+      "source": "PTBuilder",
+      "destination": "logical workspace",
+      "expectation": "exact models, cables and port pairs; no unexpected address drift, duplicate IPs or failed links",
+      "actual": {
+        "devices": 9,
+        "links": 8,
+        "implicitPowerDevices": 1,
+        "matchedPortPairs": 8,
+        "addressDifferences": [],
+        "unnumbered": [],
+        "downLinks": [],
+        "duplicateIPs": {}
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "inbound policy",
+      "source": "R1",
+      "destination": "client ingress",
+      "expectation": "permit only assigned HTTP destination before deny IP; enforce inbound",
+      "actual": {
+        "device": "R1",
+        "acls": [
+          {
+            "id": "102",
+            "type": "extended",
+            "commands": [
+              "permit tcp 10.9.20.0 0.0.0.255 host 10.9.10.10 eq www",
+              "deny ip any any"
+            ]
+          },
+          {
+            "id": "103",
+            "type": "extended",
+            "commands": [
+              "permit tcp 10.9.30.0 0.0.0.255 host 10.9.10.10 eq www",
+              "deny ip any any"
+            ]
+          }
+        ],
+        "bindings": [
+          {
+            "port": "GigabitEthernet0/0",
+            "acl_in": "102",
+            "acl_out": ""
+          },
+          {
+            "port": "GigabitEthernet0/1",
+            "acl_in": "103",
+            "acl_out": ""
+          }
+        ]
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "selected routes",
+      "source": "R1",
+      "destination": "IPv4 RIB",
+      "expectation": [
+        {
+          "prefix": "10.9.20.0/24",
+          "next_hop": "10.9.250.2"
+        },
+        {
+          "prefix": "10.9.30.0/24",
+          "next_hop": "10.9.250.6"
+        }
+      ],
+      "actual": [
+        {
+          "prefix": "10.9.20.0/24",
+          "protocol": "S",
+          "protocol_name": "static",
+          "next_hop": "10.9.250.2",
+          "interface": null,
+          "admin_distance": 1,
+          "metric": 0
+        },
+        {
+          "prefix": "10.9.30.0/24",
+          "protocol": "S",
+          "protocol_name": "static",
+          "next_hop": "10.9.250.6",
+          "interface": null,
+          "admin_distance": 1,
+          "metric": 0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "selected routes",
+      "source": "R2",
+      "destination": "IPv4 RIB",
+      "expectation": [
+        {
+          "prefix": "0.0.0.0/0",
+          "next_hop": "10.9.250.1"
+        }
+      ],
+      "actual": [
+        {
+          "prefix": "0.0.0.0/0",
+          "protocol": "S",
+          "protocol_name": "static",
+          "next_hop": "10.9.250.1",
+          "interface": null,
+          "admin_distance": 1,
+          "metric": 0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "HTTP",
+      "source": "PC1",
+      "destination": "http://10.9.10.10",
+      "expectation": "retrieve netlab-09-SRV1",
+      "actual": {
+        "url": "http://10.9.10.10",
+        "text": "netlab-09-SRV1",
+        "html_bytes": 40
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "ICMP",
+      "source": "R2",
+      "destination": "10.9.20.11",
+      "expectation": "echo replies",
+      "actual": "R2 → 10.9.20.11: CONNECTIVITY OK\nSuccess rate is 100 percent (5/5)",
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "selected routes",
+      "source": "R3",
+      "destination": "IPv4 RIB",
+      "expectation": [
+        {
+          "prefix": "0.0.0.0/0",
+          "next_hop": "10.9.250.5"
+        }
+      ],
+      "actual": [
+        {
+          "prefix": "0.0.0.0/0",
+          "protocol": "S",
+          "protocol_name": "static",
+          "next_hop": "10.9.250.5",
+          "interface": null,
+          "admin_distance": 1,
+          "metric": 0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "HTTP",
+      "source": "PC2",
+      "destination": "http://10.9.10.10",
+      "expectation": "retrieve netlab-09-SRV1",
+      "actual": {
+        "url": "http://10.9.10.10",
+        "text": "netlab-09-SRV1",
+        "html_bytes": 40
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "ICMP",
+      "source": "R3",
+      "destination": "10.9.30.11",
+      "expectation": "echo replies",
+      "actual": "R3 → 10.9.30.11: CONNECTIVITY OK\nSuccess rate is 100 percent (5/5)",
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "ICMP",
+      "source": "PC1",
+      "destination": "10.9.30.11",
+      "expectation": "no echo replies",
+      "actual": "PC1 → 10.9.30.11: NO CONNECTIVITY\nPackets: Sent = 4, Received = 0, Lost = 4 (100% loss),",
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "spoke deny counter",
+      "source": "R1",
+      "destination": "ACL 102",
+      "expectation": "deny IP counter increases during blocked ICMP",
+      "actual": {
+        "before": 0,
+        "after": 4
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "ICMP",
+      "source": "PC2",
+      "destination": "10.9.20.11",
+      "expectation": "no echo replies",
+      "actual": "PC2 → 10.9.20.11: NO CONNECTIVITY\nPackets: Sent = 4, Received = 0, Lost = 4 (100% loss),",
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "spoke deny counter",
+      "source": "R1",
+      "destination": "ACL 103",
+      "expectation": "deny IP counter increases during blocked ICMP",
+      "actual": {
+        "before": 0,
+        "after": 4
+      },
+      "pass": true
+    }
+  ]
+}
