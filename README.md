@@ -83,6 +83,12 @@ pt_verify_connectivity {"from_device":"PC2","to_ip":"10.9.20.11"}
 
 Confirm the return routes and both ACL bindings. Read `show access-lists` before and after each denied ping. Check that each PC responds to its own router; this separates enforced isolation from a disconnected endpoint.
 
+### Rebuild the editable diagram
+
+The saved project already distinguishes both depots, the stock-service hub and the permitted and blocked paths. On a **fresh deployment only**, load [presentation.json](presentation.json). Pass its `description` to `pt_project_metadata`, then pass each object in `notes` directly to `pt_add_note` in order. Keep the HTML intact. Revise the annotations when changing addresses or policies.
+
+Layout inspiration: [role separation in a campus diagram](https://github.com/dretcanu/enterprise-campus-network-design/blob/HEAD/diagrams/enterprise-topology.png).
+
 ### Persistence and scope
 
 After all normal checks pass, call `pt_cli` with `commands=["enable","write memory"]` on R1, R2, R3, SW1, SW2, SW3. Require IOS confirmation. Save with `pt_save_project(filename="lab.pkt", directory=<new absolute directory>, overwrite=false)`, check its nonzero size, then `pt_open_project(path=<absolute saved file>)`. Advance time, repeat the inventory and normal probes without setup, and capture `pt_screenshot(filename="netlab-09-depot-wan")`. Verify project identity before restoring the clean baseline.
